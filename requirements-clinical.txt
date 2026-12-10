@@ -1,0 +1,5 @@
+# Install in a separate evaluation environment. Installing this beside
+# LLaVA-Rad would upgrade transformers beyond the training-time 4.31.0 pin.
+numpy==1.26.0
+pyyaml>=6,<7
+radgraph==0.1.18

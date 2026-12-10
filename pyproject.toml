@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geoplan-mllm"
+version = "1.0.0"
+description = "Anatomy-grounded hierarchical planning for radiology MLLMs"
+readme = "README.md"
+requires-python = ">=3.10,<3.12"
+license = { file = "LICENSE" }
+dependencies = [
+  "torch==2.4.1",
+  "torchvision==0.19.1",
+  "transformers==4.31.0",
+  "accelerate==0.21.0",
+  "peft==0.4.0",
+  "huggingface-hub>=0.16.4,<1",
+  "safetensors>=0.4,<1",
+  "sentencepiece==0.1.99",
+  "pillow>=10,<12",
+  "numpy==1.26.0",
+  "pyyaml>=6,<7",
+  "tqdm>=4.66,<5",
+  "einops==0.6.1",
+  "einops-exts==0.0.4",
+  "open-clip-torch==2.23.0",
+  "timm==0.9.12",
+  "bitsandbytes==0.41.0",
+]
+
+[project.optional-dependencies]
+eval = ["pycocoevalcap>=1.2,<2", "scipy>=1.11,<2"]
+dev = ["pytest>=8,<9", "ruff>=0.9,<1"]
+
+[tool.setuptools.packages.find]
+include = ["geoplan_mllm*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

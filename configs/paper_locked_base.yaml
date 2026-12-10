@@ -1,0 +1,148 @@
+experiment:
+  name: geoplan_paper_locked
+  seed: 42
+  deterministic: false
+  output_dir: outputs/paper_locked
+  lineage_kind: independent_grounded_planner
+  test_accessed: false
+  schedule_provenance: released_reproducibility_schedule_v2
+
+protocol:
+  locked: true
+  version: geoplan_promptmrg_entry_protocol_v1
+  metric_implementation: promptmrg_chexbert_nlg_golden_v1
+  sample_unit: image_report_entry
+  expected_annotation_rows:
+    train: 270790
+    val: 2130
+    test: 3858
+  expected_usable_samples:
+    train: 270745
+    val: 2130
+    test: 3858
+  manifests:
+    val: data/protocol/locked_val_sample_v1.json
+    test: data/protocol/locked_test_sample_v1.json
+
+data:
+  dataset: mimic_cxr
+  annotation: data/mimic_cxr/mimic_annotation_promptmrg.json
+  image_root: data/mimic_cxr/images
+  instruction: Provide a description of the findings in the radiology image.
+  train_split: train
+  validation_split: val
+  test_split: test
+  max_report_tokens: 100
+  max_input_tokens: 512
+  report_normalization: promptmrg_mimic_clean_report_v1
+  label_mapping: promptmrg_first14_explicit_v1
+  include_clinical_context: false
+
+model:
+  backend: llava_rad
+  source_root: third_party/llava-rad
+  backend_path: model_assets/llava-rad
+  backend_base_path: model_assets/vicuna-7b-v1.5
+  biomedbert_path: model_assets/biomedbert
+  evidence_dimension: 512
+  plan_dimension: 128
+  anatomy_attention_heads: 8
+  anatomy_attention_dropout: 0.0
+  curvature: 1.0
+  radial_margin: 0.2
+  parent_margin: 0.2
+  language_lora_rank: 8
+  language_lora_alpha: 16
+  language_lora_dropout: 0.05
+  language_lora_targets: qv
+  executor_rank: 4
+  executor_alpha: 8
+  executor_dropout: 0.0
+  executor_last_n_layers: 8
+  executor_targets: qv
+  executor_max_composed_norm: 1.0
+
+training:
+  formal_schedule: true
+  sampling: natural
+  batch_size: 1
+  gradient_accumulation_steps: 16
+  num_workers: 4
+  bf16: true
+  gradient_checkpointing: true
+  optimizer: adamw
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 0.00000001
+  scheduler: cosine
+  warmup_updates: 500
+  max_grad_norm: 1.0
+  log_interval: 100
+  checkpoint_interval_samples: 270745
+
+planner_loss:
+  global_state_weight: 1.0
+  group_state_weight: 1.0
+  observation_state_weight: 1.0
+  consistency_weight: 0.1
+  hierarchy_weight: 0.05
+  parent_relation_weight: 2.0
+  visual_plan_weight: 0.1
+
+stage_a:
+  learning_rate: 0.00002
+  passes: 3
+  max_samples: 812235
+  preflight_samples: 512
+  language_objective: full_report_language_modeling_v1
+  checkpoint_selection: free_generation_joint_only
+
+stage_b:
+  learning_rate: 0.0001
+  passes: 8
+  max_samples: 2165960
+  state_class_balance: inverse_sqrt_train_frequency_v1
+  precision_floor_common: 0.52
+  precision_floor_rare: 0.50
+  unsupported_positive_rate_target: 0.25
+  unsupported_positive_rate_maximum: 0.35
+  plan_no_finding_authorization_conflict_rate_maximum: 0.10
+  ceiling_example_f1_min: 0.500
+  ceiling_bleu_4_min: 0.090
+  ceiling_rouge_l_min: 0.270
+  shuffle_ceiling_f1_gap_min: 0.005
+  attention_condition_l1_min: 0.00001
+
+stage_c:
+  learning_rate: 0.00002
+  passes: 3
+  max_samples: 812235
+  causal_probe_samples: 128
+  free_generation_gate_samples: 512
+  continuation_samples: 2048
+  threshold_policy: ""
+  parent_preservation_weight: 0.0
+  non_target_logprob_tolerance: -0.01
+  language_objective: full_report_predicted_authorization_v1
+  credit_mode: all_predicted_authorization_v1
+
+evaluation:
+  protocol_id: promptmrg_mimic_image_only_paper_locked_v1
+  nlg_protocol: pycocoevalcap_promptmrg_prediction_only_period_hyphen_v1
+  selection_rule: val_ce_nlg_all_metric_gate_paper_locked_v1
+  batch_size: 1
+  num_beams: 3
+  max_new_tokens: 160
+  min_new_tokens: 1
+  length_penalty: 1.0
+  repetition_penalty: 1.0
+  chexbert_checkpoint: external_assets/chexbert/chexbert.pth
+  bert_path: external_assets/bert-base-uncased
+  chexbert_batch_size: 16
+
+gates:
+  unique_report_ratio_floor: 0.10
+  top_template_ratio_ceiling: 0.25
+  mean_report_words_floor: 20.0
+  early_eos_rate_ceiling: 0.10

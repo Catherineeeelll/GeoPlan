@@ -1,0 +1,12 @@
+extends: stage_b_lorentz_planner.yaml
+
+experiment:
+  name: faithful_smoke_stage_b
+  output_dir: outputs/faithful_smoke/stage_b
+
+training:
+  formal_schedule: false
+  checkpoint_interval_samples: 2048
+
+stage_b:
+  max_samples: 4096

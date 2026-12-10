@@ -1,0 +1,12 @@
+extends: stage_a_report_adaptation.yaml
+
+experiment:
+  name: faithful_smoke_stage_a
+  output_dir: outputs/faithful_smoke/stage_a
+
+training:
+  formal_schedule: false
+  checkpoint_interval_samples: 512
+
+stage_a:
+  max_samples: 512

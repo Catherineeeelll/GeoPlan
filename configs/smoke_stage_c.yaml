@@ -1,0 +1,12 @@
+extends: stage_c_condition_execution.yaml
+
+experiment:
+  name: faithful_smoke_stage_c
+  output_dir: outputs/faithful_smoke/stage_c
+
+training:
+  formal_schedule: false
+  checkpoint_interval_samples: 256
+
+stage_c:
+  max_samples: 512

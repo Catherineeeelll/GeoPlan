@@ -1,0 +1,7 @@
+extends: paper_locked_base.yaml
+experiment:
+  name: paper_locked_stage_c_condition_execution
+  output_dir: outputs/paper_locked/stage_c
+training:
+  stage: C
+  checkpoint_interval_samples: 16384

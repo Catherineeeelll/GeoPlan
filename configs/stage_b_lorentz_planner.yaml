@@ -1,0 +1,7 @@
+extends: paper_locked_base.yaml
+experiment:
+  name: paper_locked_stage_b_lorentz_planner
+  output_dir: outputs/paper_locked/stage_b
+training:
+  stage: B
+

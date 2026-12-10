@@ -1,0 +1,7 @@
+extends: paper_locked_base.yaml
+experiment:
+  name: paper_locked_stage_a_report_adaptation
+  output_dir: outputs/paper_locked/stage_a
+training:
+  stage: A
+
